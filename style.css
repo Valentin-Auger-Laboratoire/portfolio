@@ -18,7 +18,29 @@
   --radius: 8px;
   --maxw: 1100px;
   --gutter: max(16px, calc((100vw - var(--maxw)) / 2));
+  --bg-rgb:   12, 12, 13; /* même noir, pour les voiles transparents */
+  --media-bg:  #111113;
   color-scheme: dark;
+}
+/* ---------- Thème clair (par défaut ; le bouton en haut à gauche bascule en sombre) ---------- */
+:root[data-theme="light"] {
+  --bg:        #f6f6f4;
+  --bg-panel:  #ffffff;
+  --border:    #dededf;
+  --border-hi: #c4c4c8;
+  --text:      #151517;
+  --text-dim:  #55555b;
+  --accent-2:  #4e4e54;
+  --bg-rgb:    246, 246, 244;
+  --media-bg:  #ececea;
+  color-scheme: light;
+}
+/* L'accueil (photos en noir et blanc) et la carte Contact (photo assombrie) restent sombres dans les deux thèmes */
+:root[data-theme="light"] .hero,
+:root[data-theme="light"] .contact {
+  --bg: #0c0c0d; --bg-panel: #161618; --border: #262628; --border-hi: #3a3a3d;
+  --text: #f2f2f2; --text-dim: #b4b4b8; --accent-2: #c9c9cc; --bg-rgb: 12, 12, 13;
+  color: var(--text); color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,7 +61,7 @@ ul, ol { list-style: none; }
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
   display: flex; align-items: center; justify-content: center;
   padding: 14px max(16px, calc((100% - var(--maxw)) / 2));
-  background: rgba(12, 12, 13, 0.92);
+  background: rgba(var(--bg-rgb), 0.92);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
 }
@@ -60,6 +82,20 @@ ul, ol { list-style: none; }
 .lang-switch button:hover { color: var(--text); }
 .lang-switch button[aria-pressed="true"] { background: var(--text); color: var(--bg); font-weight: 500; }
 .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Choix clair / sombre (à gauche de la barre, en miroir du sélecteur de langue) */
+.theme-switch {
+  position: absolute; left: var(--gutter); top: 50%; transform: translateY(-50%);
+  display: flex; border: 1px solid var(--border-hi);
+}
+.theme-switch button {
+  display: grid; place-items: center; width: 34px; height: 28px;
+  background: transparent; color: var(--text-dim); border: 0; cursor: pointer; transition: color .2s, background .2s;
+}
+.theme-switch button + button { border-left: 1px solid var(--border-hi); }
+.theme-switch button:hover { color: var(--text); }
+.theme-switch button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.theme-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-switch svg { width: 15px; height: 15px; }
 .menu-toggle { display: none; background: none; border: 0; color: var(--text); font-size: 1.4rem; cursor: pointer; }
 
 /* ---------- Mise en page ---------- */
@@ -237,13 +273,13 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
 /* image d'illustration des cartes de projet */
 .card-media {
   aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px;
-  border: 1px solid var(--border); background: #111113;
+  border: 1px solid var(--border); background: var(--media-bg);
 }
 .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* toutes les cartes au même format que les petites (demandé par Valentin) : deux par ligne, image en haut */
 .projects-grid .project-card--wide { grid-column: auto; }
 /* image composée de plusieurs captures : affichée en entier */
-.card-media--fit { background: #121214; }
+.card-media--fit { background: var(--media-bg); }
 .card-media--fit img { object-fit: contain; }
 .card-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.8rem; }
 .card-type { color: var(--accent); }
@@ -269,7 +305,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
 /* fondu vers le noir du site en bas du bandeau */
 .skills-banner::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(12,12,13,0) 40%, rgba(12,12,13,0.85) 100%);
+  background: linear-gradient(180deg, rgba(var(--bg-rgb),0) 40%, rgba(var(--bg-rgb),0.85) 100%);
 }
 .skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 @media (max-width: 960px) { .skills-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -373,6 +409,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
   .timeline-exp li::before { top: 6px; }
     .topbar { justify-content: flex-end; }
   .lang-switch { right: auto; left: 16px; }
+  .theme-switch { left: 112px; }
   .menu-toggle { display: block; }
   .cv-block { grid-template-columns: 1fr; }
   .nav {
