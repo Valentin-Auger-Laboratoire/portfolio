@@ -88,3 +88,15 @@ document.querySelectorAll('#accueil, main section[id]').forEach(s => observer.ob
   try { lang = localStorage.getItem('langChoix'); } catch (e) {}
   setLang(lang === 'fr' ? 'fr' : 'en');
 })();
+
+// ===== Thème clair / sombre (clair par défaut ; le choix est mémorisé dans 'theme') =====
+const themeBtns = document.querySelectorAll('[data-theme-choice]');
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === t)));
+}
+setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+themeBtns.forEach(b => b.addEventListener('click', () => {
+  setTheme(b.dataset.themeChoice);
+  try { localStorage.setItem('theme', b.dataset.themeChoice); } catch (e) {}
+}));
