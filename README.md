@@ -1,31 +1,31 @@
 # Portfolio — Valentin Auger
 
-Élève ingénieur à l'EPISEN (École Publique d'Ingénieurs de la Santé et du Numérique) · Réseaux, électronique et mécanique.
+Engineering student at EPISEN (Public School of Engineering for Health and Digital Technologies, France) · Networks, electronics and mechanics.
 
-**Site en ligne : [valentin-auger-laboratoire.github.io/portfolio](https://valentin-auger-laboratoire.github.io/portfolio/)**
+**Live site: [valentin-auger-laboratoire.github.io/portfolio](https://valentin-auger-laboratoire.github.io/portfolio/)**
 
-## Contenu
+## Contents
 
-- **Projets** : 46 projets classés par domaine (réseaux, cybersécurité, électronique, mécanique, robotique, IA, traitement du signal, imagerie, santé), avec une description, une image et le lien vers le dépôt.
-- **Démos** (`demos/`) : versions web des projets, utilisables directement dans le navigateur.
-- **Outils** (`outils/`) : calculateurs et simulateurs interactifs (sous-réseaux VLSM, engrenages, roulements, bielle-manivelle, régulateur PID, bobine Tesla, réseau de neurones fait main…).
-- **Parcours, expérience, compétences et contact**, avec le CV en français et en anglais.
+- **Projects**: 46 projects sorted by field (networks, cybersecurity, electronics, mechanics, robotics, AI, signal processing, medical imaging, health), each with a description, a picture and a link to its repository.
+- **Demos** (`demos/`): web versions of the projects, usable directly in the browser.
+- **Tools** (`outils/`): interactive calculators and simulators (VLSM subnetting, gears, bearings, crank-slider, PID controller, Tesla coil, hand-made neural network…).
+- **Education, experience, skills and contact**, with a resume in English and French.
 
-## Technique
+## Technical details
 
-- HTML, CSS et JavaScript pur, sans framework.
-- Site bilingue français / anglais (`traduction-anglais.js`).
-- Thème clair / sombre, choix mémorisé.
-- Hébergé avec GitHub Pages depuis la branche `main`.
+- Plain HTML, CSS and JavaScript, no framework.
+- Bilingual English / French site (`traduction-anglais.js`).
+- Light / dark theme, choice remembered.
+- Hosted on GitHub Pages from the `main` branch.
 
 ## Structure
 
 ```
-index.html              page principale
+index.html              main page
 style.css               styles
-script.js               filtres des projets, menu, langue, thème
-traduction-anglais.js   textes anglais
-assets/                 images, CV, logos
-demos/                  démos web des projets
-outils/                 outils interactifs
+script.js               project filters, menu, language, theme
+traduction-anglais.js   English texts
+assets/                 images, resumes, logos
+demos/                  web demos of the projects
+outils/                 interactive tools
 ```
