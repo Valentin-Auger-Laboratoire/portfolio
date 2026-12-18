@@ -38,6 +38,107 @@ const observer = new IntersectionObserver(entries => {
 document.querySelectorAll('#accueil, main section[id]').forEach(s => observer.observe(s));
 
 
+
+// ===== Tags des projets en anglais =====
+const TAGS_EN = {
+"Alertes": "Alerts",
+"Ampli différentiel": "Differential amplifier",
+"Ampli op": "Op-amp",
+"Analyse de la marche": "Gait analysis",
+"Analyse numérique": "Numerical analysis",
+"Analyse spectrale": "Spectral analysis",
+"Analyseur syntaxique": "Parser",
+"Assemblage": "Assembly",
+"Asservissement": "Control systems",
+"Aérodynamique": "Aerodynamics",
+"Bielle-manivelle": "Slider-crank",
+"Biomécanique": "Biomechanics",
+"Bode / marges": "Bode / margins",
+"Boucle fermée": "Closed loop",
+"Capteur de température": "Temperature sensor",
+"Capteur piézoélectrique": "Piezoelectric sensor",
+"Capteurs": "Sensors",
+"Champ magnétique": "Magnetic field",
+"Chaîne de mesure": "Measurement chain",
+"Chiffres manuscrits": "Handwritten digits",
+"Cinématique": "Kinematics",
+"Cinématique inverse": "Inverse kinematics",
+"Circuits LC": "LC circuits",
+"Dimensionnement moteur": "Motor sizing",
+"Disponibilité": "Availability",
+"Durée de vie L10": "L10 life",
+"Dynamique": "Dynamics",
+"Découpe laser": "Laser cutting",
+"Dérivation symbolique": "Symbolic differentiation",
+"Engrenages": "Gears",
+"Entrepôt en étoile": "Star schema",
+"Espace k": "k-space",
+"Esquisses et contraintes": "Sketches and constraints",
+"Export CSV": "CSV export",
+"Expressions du visage": "Facial expressions",
+"Feuilles de style Qt": "Qt style sheets",
+"Fiabilité": "Reliability",
+"Fibre optique": "Optical fibre",
+"Filtrage numérique": "Digital filtering",
+"Filtre RC": "RC filter",
+"Filtre de Kalman": "Kalman filter",
+"Flexion": "Bending",
+"Guidage en rotation": "Rotational guidance",
+"Horlogerie": "Clockmaking",
+"Hystérésis": "Hysteresis",
+"Interaction gestuelle": "Gesture interaction",
+"Interférences": "Interference",
+"Intervalles de confiance": "Confidence intervals",
+"Jacobienne": "Jacobian",
+"Langue des signes": "Sign language",
+"Liaison série": "Serial link",
+"Liaisons mécaniques": "Mechanical joints",
+"Loi de Weibull": "Weibull distribution",
+"Loi entrée-sortie": "Input-output law",
+"Moindres carrés": "Least squares",
+"Morphologie": "Morphology",
+"Moteur CC": "DC motor",
+"Mécanique": "Mechanics",
+"Méthodes numériques": "Numerical methods",
+"MQTT (simulé)": "MQTT (simulated)",
+"Odométrie": "Odometry",
+"Optique géométrique": "Geometrical optics",
+"Pare-feu": "Firewall",
+"Plan d'adressage": "Addressing plan",
+"Planification de trajectoire": "Path planning",
+"Pointage vidéo": "Video tracking",
+"Pont de Wheatstone": "Wheatstone bridge",
+"Profil NACA": "NACA profile",
+"Prototypage": "Prototyping",
+"Qualité des données": "Data quality",
+"RDM": "Strength of materials",
+"RGPD": "GDPR",
+"Relais": "Relay",
+"Relation de Willis": "Willis equation",
+"Robot mobile": "Mobile robot",
+"Rotule": "Ball joint",
+"Roulements": "Bearings",
+"Régression": "Regression",
+"Résonance": "Resonance",
+"Rétroprojection filtrée": "Filtered back-projection",
+"Rétropropagation": "Backpropagation",
+"Score z": "z-score",
+"Signal biomédical": "Biomedical signal",
+"Signaux / slots": "Signals / slots",
+"Sécurité": "Security",
+"Tomodensitométrie": "Computed tomography",
+"Tracé de rayons": "Ray tracing",
+"Train épicycloïdal": "Epicyclic gear train",
+"Traitement d'image": "Image processing",
+"Transmission de puissance": "Power transmission",
+"Vis sans fin": "Worm gear",
+"k-anonymat": "k-anonymity",
+"Électromagnétisme": "Electromagnetism",
+"Éléments finis": "Finite elements",
+"Équations de Bloch": "Bloch equations",
+"Supervision": "Monitoring"
+};
+
 // ===== Langue FR / EN =====
 // Le français est dans index.html ; l'anglais dans traduction-anglais.js (window.I18N_EN).
 (() => {
@@ -54,8 +155,15 @@ document.querySelectorAll('#accueil, main section[id]').forEach(s => observer.ob
     });
   });
 
+  const tagEls = [...document.querySelectorAll('.tags li')];
+  tagEls.forEach(el => { el.dataset.frTag = el.textContent; });
+
   function setLang(lang) {
     const en = lang === 'en';
+    tagEls.forEach(el => {
+      const fr = el.dataset.frTag;
+      el.textContent = en && TAGS_EN[fr] ? TAGS_EN[fr] : fr;
+    });
     document.documentElement.lang = en ? 'en' : 'fr';
     textEls.forEach(el => {
       const key = el.dataset.i18n;

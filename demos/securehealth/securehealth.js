@@ -109,7 +109,7 @@
         (r.identifier || []).forEach((x) => { x.value = pseudonyme(cle, (x.system || '') + '|' + x.value); plus('identifiant'); });
         if (r.birthDate) {
           const a = +r.birthDate.slice(0, 4);
-          if (anRef - a <= 89) r.birthDate = String(a); else { r.birthDate = String(anRef - 90); r.extension = [{ url: 'urn:securehealth:age', valueString: '90 ans et plus' }]; }
+          if (anRef - a <= 89) r.birthDate = String(a); else { r.birthDate = String(anRef - 90); r.extension = [{ url: 'urn:securehealth:age', valueString: '90 years and over' }]; }
           plus('naissance');
         }
         if (r.address) { r.address = r.address.filter((x) => String(x.postalCode || '').length >= 2).map((x) => ({ postalCode: String(x.postalCode).slice(0, 2) + '000', country: x.country || 'FR' })); plus('adresse'); }
@@ -157,7 +157,7 @@
   const PRENOMS = ['Camille', 'Louis', 'Inès', 'Hugo', 'Léa', 'Nathan', 'Chloé', 'Adam', 'Manon', 'Jules'];
   const NOMS = ['Martin', 'Bernard', 'Durand', 'Petit', 'Moreau', 'Laurent', 'Simon', 'Michel', 'Garnier', 'Faure'];
   const VILLES = [['91000', 'Évry-Courcouronnes'], ['91100', 'Corbeil-Essonnes'], ['75013', 'Paris'], ['94000', 'Créteil'], ['92100', 'Boulogne-Billancourt']];
-  const MESURES = [['8867-4', 'Fréquence cardiaque', '/min', 60, 100], ['59408-5', 'SpO2', '%', 93, 99], ['8310-5', 'Température corporelle', 'Cel', 36.2, 38.4], ['2339-0', 'Glucose sanguin', 'mg/dL', 70, 160]];
+  const MESURES = [['8867-4', 'Heart rate', '/min', 60, 100], ['59408-5', 'SpO2', '%', 93, 99], ['8310-5', 'Body temperature', 'Cel', 36.2, 38.4], ['2339-0', 'Blood glucose', 'mg/dL', 70, 160]];
   function rng(graine) { let a = graine >>> 0; return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function lot(n = 40, graine = 0) {
     const u = rng(graine + 1), ch = (a) => a[Math.floor(u() * a.length)], ent = (a, b) => a + Math.floor(u() * (b - a + 1)), e = [];
@@ -167,13 +167,13 @@
         identifier: [{ system: 'https://hopital-demo.example/ipp', value: `IPP${100000 + i}` }], name: [{ family: ch(NOMS), given: [ch(PRENOMS)] }],
         telecom: [{ system: 'phone', value: `01 99 00 ${String(Math.floor(i / 100)).padStart(2, '0')} ${String(i % 100).padStart(2, '0')}` }, { system: 'email', value: `patient${i + 1}@exemple.fr` }],
         gender: ch(['male', 'female']), birthDate: `${annee}-${String(ent(1, 12)).padStart(2, '0')}-${String(ent(1, 28)).padStart(2, '0')}`,
-        address: [{ line: [`${ent(1, 120)} rue de la Démo`], city: ville, postalCode: cp, country: 'FR' }], text: { status: 'generated', div: '<div>Patient fictif</div>' } } });
+        address: [{ line: [`${ent(1, 120)} Demo Street`], city: ville, postalCode: cp, country: 'FR' }], text: { status: 'generated', div: '<div>Fictitious patient</div>' } } });
       for (let k = 0; k < 3; k++) {
         const [code, lib, un, lo, hi] = ch(MESURES);
         e.push({ fullUrl: `urn:uuid:${pid}-obs${k}`, resource: { resourceType: 'Observation', id: `${pid}-obs${k}`, status: 'final',
           code: { coding: [{ system: LOINC, code, display: lib }] }, subject: { reference: `Patient/${pid}` },
           effectiveDateTime: `2026-03-${String(ent(1, 28)).padStart(2, '0')}T${String(ent(7, 19)).padStart(2, '0')}:${ch(['00', '15', '30', '45'])}:00+01:00`,
-          valueQuantity: { value: Math.round((lo + u() * (hi - lo)) * 10) / 10, unit: un, system: UCUM, code: un }, note: [{ text: `Mesure prise par l'infirmière de garde pour ${pid}` }] } });
+          valueQuantity: { value: Math.round((lo + u() * (hi - lo)) * 10) / 10, unit: un, system: UCUM, code: un }, note: [{ text: `Measurement taken by the on-call nurse for ${pid}` }] } });
       }
     }
     return { resourceType: 'Bundle', type: 'collection', entry: e };

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr" translate="no">
+<html lang="en" translate="no">
 <head>
   <meta charset="UTF-8">
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laboratoire de cryptographie</title>
-  <meta name="description" content="Laboratoire de cryptographie : SHA-256, AES-128 et RSA écrits à la main, étape par étape, vérifiés contre le chiffrement du navigateur ; effet avalanche, cassage d'une petite clé RSA, force des mots de passe et hachage lent avec sel.">
+  <title>Cryptography lab</title>
+  <meta name="description" content="Cryptography lab: SHA-256, AES-128 and RSA written by hand, step by step, checked against the browser's crypto; avalanche effect, breaking a small RSA key, password strength and slow salted hashing.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://valentin-auger-laboratoire.github.io/portfolio/outils/laboratoire-crypto/">
-  <meta property="og:title" content="Laboratoire de cryptographie">
-  <meta property="og:description" content="Laboratoire de cryptographie : SHA-256, AES-128 et RSA écrits à la main, étape par étape, vérifiés contre le chiffrement du navigateur ; effet avalanche, cassage d'une petite clé RSA, force des mots de passe et hachage lent avec sel.">
+  <meta property="og:title" content="Cryptography lab">
+  <meta property="og:description" content="Cryptography lab: SHA-256, AES-128 and RSA written by hand, step by step, checked against the browser's crypto; avalanche effect, breaking a small RSA key, password strength and slow salted hashing.">
   <meta property="og:image" content="https://valentin-auger-laboratoire.github.io/portfolio/assets/projets/laboratoire-crypto.jpg">
   <meta property="og:image:width" content="960">
   <meta property="og:image:height" content="600">
@@ -118,7 +118,7 @@
     <section class="view grid" id="view-hash">
       <div class="panel">
         <h2 data-t="hInT">Message</h2>
-        <label class="f"><span data-t="hIn">Texte à hacher</span><textarea id="hIn" spellcheck="false">Compte rendu de consultation : tension 12/8, fréquence cardiaque 72.</textarea></label>
+        <label class="f"><span data-t="hIn">Texte à hacher</span><textarea id="hIn" spellcheck="false">Consultation report: blood pressure 12/8, heart rate 72.</textarea></label>
         <h3>SHA-256 <span class="badge" id="hBadge">…</span></h3>
         <div class="out" id="hOut"></div>
         <p class="hint" data-t="hHint">Une empreinte de 256 bits (64 caractères hexadécimaux), quelle que soit la taille du message. Impossible de revenir au message à partir de l'empreinte, et impossible en pratique de trouver deux messages qui ont la même.</p>
@@ -146,7 +146,7 @@
         <label class="f"><span data-t="aIv">Vecteur d'initialisation / compteur (16 octets)</span><input class="t" id="aIv" spellcheck="false"></label>
         <div class="row" style="margin-bottom:10px"><button type="button" class="btn" id="aGen" data-t="aGen">Nouvelle clé et nouveau vecteur au hasard</button></div>
         <label class="f"><span data-t="aMode">Mode</span><select class="t" id="aMode"><option value="cbc">CBC (blocs chaînés, rembourrage PKCS#7)</option><option value="ctr">CTR (compteur, sans rembourrage)</option></select></label>
-        <label class="f"><span data-t="aPt">Message en clair</span><textarea id="aPt" spellcheck="false">Patient fictif : Jean Démo, allergie à la pénicilline.</textarea></label>
+        <label class="f"><span data-t="aPt">Message en clair</span><textarea id="aPt" spellcheck="false">Fictitious patient: John Demo, allergic to penicillin.</textarea></label>
         <h3><span data-t="aCt">Message chiffré</span> <span class="badge" id="aBadge">…</span></h3>
         <div class="out" id="aCt"></div>
         <h3 data-t="aDec">Déchiffrement</h3>

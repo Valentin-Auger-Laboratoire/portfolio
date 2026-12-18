@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr" translate="no">
+<html lang="en" translate="no">
 <head>
   <meta charset="UTF-8">
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculateur de sous-réseaux</title>
-  <meta name="description" content="Calculateur de sous-réseaux IPv4 et découpage VLSM : plan d'adressage, masques, passerelles, plages et export CSV.">
+  <title>Subnet calculator</title>
+  <meta name="description" content="IPv4 subnet calculator and VLSM splitting: addressing plan, masks, gateways, ranges and CSV export.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://valentin-auger-laboratoire.github.io/portfolio/outils/sous-reseaux/">
-  <meta property="og:title" content="Calculateur de sous-réseaux">
-  <meta property="og:description" content="Calculateur de sous-réseaux IPv4 et découpage VLSM : plan d'adressage, masques, passerelles, plages et export CSV.">
+  <meta property="og:title" content="Subnet calculator">
+  <meta property="og:description" content="IPv4 subnet calculator and VLSM splitting: addressing plan, masks, gateways, ranges and CSV export.">
   <meta property="og:image" content="https://valentin-auger-laboratoire.github.io/portfolio/assets/projets/calculateur-vlsm.jpg">
   <meta property="og:image:width" content="960">
   <meta property="og:image:height" content="600">
@@ -155,6 +155,7 @@
     const V = window.VLSM, $ = (id) => document.getElementById(id);
     const T = {
       fr: {
+        addrLbl: 'Adresse et préfixe',
         back: '← Retour au portfolio', eyebrow: 'Outil réseau · adressage IPv4', title: 'Calculateur de sous-réseaux et découpage VLSM',
         intro: "Donnez un réseau et la liste des besoins en hôtes : l'outil attribue à chaque sous-réseau le plus petit bloc possible, sans chevauchement, et produit le plan d'adressage complet (masque, passerelle, plage, broadcast).",
         tabVlsm: 'Découpage VLSM', tabCalc: 'Analyser une adresse', inputs: 'Données', baseLbl: 'Réseau à découper (CIDR)',
@@ -173,6 +174,7 @@
         errAddr: 'Adresse invalide. Format attendu : 192.168.1.130/25.',
       },
       en: {
+        addrLbl: 'Address and prefix',
         back: '← Back to portfolio', eyebrow: 'Network tool · IPv4 addressing', title: 'Subnet calculator and VLSM planner',
         intro: 'Enter a network and the list of host requirements: the tool gives each subnet the smallest possible block, with no overlap, and builds the full addressing plan (mask, gateway, range, broadcast).',
         tabVlsm: 'VLSM planner', tabCalc: 'Analyse an address', inputs: 'Inputs', baseLbl: 'Network to split (CIDR)',

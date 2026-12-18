@@ -63,8 +63,8 @@
     ENDO: ['Endocrinologie', 'endoc', 'Endocrino', 'Endocrinologie '], NEPHRO: ['Néphrologie', 'Nephrologie', 'nephro', 'NEPHRO'],
     GERIA: ['Gériatrie', 'Geriatrie', 'geria', 'Gériatrie court séjour'], ORTHO: ['Orthopédie', 'Orthopedie', 'ortho', 'Chir. orthopédique'],
     CHIRDIG: ['Chirurgie digestive', 'chir dig', 'Chirurgie digestve', 'CHIRURGIE DIGESTIVE'] };
-  const MEDS = { furosemide: 'Furosémide', bisoprolol: 'Bisoprolol', apixaban: 'Apixaban', metformine: 'Metformine', insuline: 'Insuline',
-    amlodipine: 'Amlodipine', salbutamol: 'Salbutamol', amoxicilline: 'Amoxicilline', paracetamol: 'Paracétamol', enoxaparine: 'Énoxaparine', aspirine: 'Aspirine' };
+  const MEDS = { furosemide: 'Furosemide', bisoprolol: 'Bisoprolol', apixaban: 'Apixaban', metformine: 'Metformin', insuline: 'Insulin',
+    amlodipine: 'Amlodipine', salbutamol: 'Salbutamol', amoxicilline: 'Amoxicillin', paracetamol: 'Paracetamol', enoxaparine: 'Enoxaparin', aspirine: 'Aspirin' };
   const PRESCRIPTION = { I50: [['furosemide', 0.9], ['bisoprolol', 0.6]], I48: [['apixaban', 0.85], ['bisoprolol', 0.5]], E11: [['metformine', 0.75], ['insuline', 0.35]],
     I10: [['amlodipine', 0.6]], J44: [['salbutamol', 0.85]], J18: [['amoxicilline', 0.85]], S72: [['paracetamol', 0.9], ['enoxaparine', 0.8]], N18: [], F03: [],
     I21: [['aspirine', 0.95], ['bisoprolol', 0.7]], K35: [['paracetamol', 0.9], ['amoxicilline', 0.6]] };

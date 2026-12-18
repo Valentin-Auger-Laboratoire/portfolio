@@ -16,11 +16,11 @@
   // ------------------------------------------------------------------
   //  Lecture des fichiers de capture
   // ------------------------------------------------------------------
-  const LINK = { 1: 'Ethernet', 101: 'IP brut', 228: 'IPv4 brut', 229: 'IPv6 brut', 113: 'Linux cooked' };
+  const LINK = { 1: 'Ethernet', 101: 'Raw IP', 228: 'Raw IPv4', 229: 'Raw IPv6', 113: 'Linux cooked' };
 
   function readPcap(buf) {
     const dv = new DataView(buf);
-    if (buf.byteLength < 24) throw new Error('fichier trop court');
+    if (buf.byteLength < 24) throw new Error('file too short');
     const magic = dv.getUint32(0, false);
     if (magic === 0x0a0d0d0a) return readPcapng(buf);
     let le, nano;
@@ -28,7 +28,7 @@
     else if (magic === 0xd4c3b2a1) { le = true; nano = false; }
     else if (magic === 0xa1b23c4d) { le = false; nano = true; }
     else if (magic === 0x4d3cb2a1) { le = true; nano = true; }
-    else throw new Error('format inconnu (ni pcap ni pcapng)');
+    else throw new Error('unknown format (neither pcap nor pcapng)');
     const linktype = dv.getUint32(20, le) & 0x0fffffff;
     const packets = [];
     let off = 24;
@@ -127,16 +127,16 @@
   // ------------------------------------------------------------------
   function dissect(pkt, index) {
     const d = pkt.data;
-    const r = { index, ts: pkt.ts, len: pkt.origLen, caplen: d.length, tree: [], proto: 'Inconnu', src: '', dst: '', info: '', layers: [], flags: {} };
-    r.tree.push(F('Trame ' + (index + 1), d.length + ' octets capturés (' + pkt.origLen + ' sur le câble)', 0, d.length));
+    const r = { index, ts: pkt.ts, len: pkt.origLen, caplen: d.length, tree: [], proto: 'Unknown', src: '', dst: '', info: '', layers: [], flags: {} };
+    r.tree.push(F('Frame ' + (index + 1), d.length + ' bytes captured (' + pkt.origLen + ' on wire)', 0, d.length));
     try {
       if (pkt.linktype === 1) ethernet(d, 0, r);
       else if (pkt.linktype === 101 || pkt.linktype === 228) ipv4(d, 0, r);
       else if (pkt.linktype === 229) ipv6(d, 0, r);
       else if (pkt.linktype === 113) sll(d, 0, r);
-      else { r.info = 'Type de lien ' + pkt.linktype + ' non décodé'; }
+      else { r.info = 'Link type ' + pkt.linktype + ' not decoded'; }
     } catch (e) {
-      r.tree.push(F('[Trame tronquée ou mal formée]', e.message, 0, 0));
+      r.tree.push(F('[Truncated or malformed frame]', e.message, 0, 0));
       r.flags.malformed = true;
     }
     return r;
@@ -150,9 +150,9 @@
   }
 
   function ethernet(d, o, r) {
-    if (d.length < 14) throw new Error('en-tête Ethernet incomplet');
+    if (d.length < 14) throw new Error('incomplete Ethernet header');
     const node = F('Ethernet II', 'src ' + mac(d, 6) + ', dst ' + mac(d, 0), o, 14, [
-      F('Destination', mac(d, 0) + (d[0] === 0xff && d[1] === 0xff ? ' (diffusion)' : ''), 0, 6),
+      F('Destination', mac(d, 0) + (d[0] === 0xff && d[1] === 0xff ? ' (broadcast)' : ''), 0, 6),
       F('Source', mac(d, 6), 6, 6),
       F('Type', '0x' + u16(d, 12).toString(16).padStart(4, '0') + ' (' + (ETHERTYPE[u16(d, 12)] || '?') + ')', 12, 2),
     ]);
@@ -161,7 +161,7 @@
     let et = u16(d, 12), p = 14;
     while (et === 0x8100 && p + 4 <= d.length) {         // 802.1Q
       const tci = u16(d, p), vid = tci & 0x0fff, pcp = tci >> 13;
-      r.tree.push(F('802.1Q (VLAN)', 'VLAN ' + vid, p, 4, [F('Priorité (PCP)', pcp, p, 1), F('Identifiant de VLAN', vid, p, 2), F('Type', '0x' + u16(d, p + 2).toString(16).padStart(4, '0') + ' (' + (ETHERTYPE[u16(d, p + 2)] || '?') + ')', p + 2, 2)]));
+      r.tree.push(F('802.1Q (VLAN)', 'VLAN ' + vid, p, 4, [F('Priority (PCP)', pcp, p, 1), F('VLAN ID', vid, p, 2), F('Type', '0x' + u16(d, p + 2).toString(16).padStart(4, '0') + ' (' + (ETHERTYPE[u16(d, p + 2)] || '?') + ')', p + 2, 2)]));
       r.layers.push('802.1Q'); r.vlan = vid;
       et = u16(d, p + 2); p += 4;
     }
@@ -176,58 +176,58 @@
 
   function arp(d, o, r) {
     const op = u16(d, o + 6), sha = mac(d, o + 8), spa = ip4(d, o + 14), tha = mac(d, o + 18), tpa = ip4(d, o + 24);
-    r.tree.push(F('ARP', op === 1 ? 'requête' : 'réponse', o, 28, [
-      F('Opération', op + (op === 1 ? ' (requête)' : op === 2 ? ' (réponse)' : ''), o + 6, 2),
-      F('MAC émetteur', sha, o + 8, 6), F('IP émetteur', spa, o + 14, 4),
-      F('MAC cible', tha, o + 18, 6), F('IP cible', tpa, o + 24, 4),
+    r.tree.push(F('ARP', op === 1 ? 'request' : 'reply', o, 28, [
+      F('Opcode', op + (op === 1 ? ' (request)' : op === 2 ? ' (reply)' : ''), o + 6, 2),
+      F('Sender MAC', sha, o + 8, 6), F('Sender IP', spa, o + 14, 4),
+      F('Target MAC', tha, o + 18, 6), F('Target IP', tpa, o + 24, 4),
     ]));
     r.layers.push('ARP'); r.proto = 'ARP'; r.arp = { op, sha, spa, tpa };
-    r.info = op === 1 ? 'Qui a ' + tpa + ' ? Répondre à ' + spa : spa + ' est à ' + sha;
+    r.info = op === 1 ? 'Who has ' + tpa + '? Tell ' + spa : spa + ' is at ' + sha;
   }
 
   function ipv4(d, o, r) {
     const ihl = (d[o] & 0x0f) * 4, tot = u16(d, o + 2), proto = d[o + 9], ttl = d[o + 8];
-    if (ihl < 20 || o + ihl > d.length) throw new Error('en-tête IPv4 incomplet');
+    if (ihl < 20 || o + ihl > d.length) throw new Error('incomplete IPv4 header');
     const flagsFrag = u16(d, o + 6), df = !!(flagsFrag & 0x4000), mf = !!(flagsFrag & 0x2000), frag = (flagsFrag & 0x1fff) * 8;
     const ck = u16(d, o + 10), ok = csum(d, o, ihl) === 0;
     const src = ip4(d, o + 12), dst = ip4(d, o + 16);
     r.tree.push(F('IPv4', src + ' → ' + dst, o, ihl, [
-      F('Version', 4, o, 1), F('Longueur d\'en-tête', ihl + ' octets', o, 1), F('DSCP / ECN', '0x' + hex2(d[o + 1]), o + 1, 1),
-      F('Longueur totale', tot, o + 2, 2), F('Identification', '0x' + u16(d, o + 4).toString(16).padStart(4, '0'), o + 4, 2),
-      F('Drapeaux', (df ? 'DF ' : '') + (mf ? 'MF' : '') || 'aucun', o + 6, 1), F('Décalage de fragment', frag, o + 6, 2),
-      F('TTL', ttl, o + 8, 1), F('Protocole', proto + ' (' + (IPPROTO[proto] || '?') + ')', o + 9, 1),
-      F('Somme de contrôle', '0x' + ck.toString(16).padStart(4, '0') + (ok ? ' [correcte]' : ' [INCORRECTE]'), o + 10, 2),
+      F('Version', 4, o, 1), F('Header length', ihl + ' bytes', o, 1), F('DSCP / ECN', '0x' + hex2(d[o + 1]), o + 1, 1),
+      F('Total length', tot, o + 2, 2), F('Identification', '0x' + u16(d, o + 4).toString(16).padStart(4, '0'), o + 4, 2),
+      F('Flags', (df ? 'DF ' : '') + (mf ? 'MF' : '') || 'none', o + 6, 1), F('Fragment offset', frag, o + 6, 2),
+      F('TTL', ttl, o + 8, 1), F('Protocol', proto + ' (' + (IPPROTO[proto] || '?') + ')', o + 9, 1),
+      F('Checksum', '0x' + ck.toString(16).padStart(4, '0') + (ok ? ' [correct]' : ' [INCORRECT]'), o + 10, 2),
       F('Source', src, o + 12, 4), F('Destination', dst, o + 16, 4),
     ]));
     r.layers.push('IPv4'); r.proto = 'IPv4'; r.src = src; r.dst = dst; r.ip = { src, dst, ttl, proto };
     if (!ok) r.flags.badIpCsum = true;
     const end = Math.min(d.length, o + tot);
-    if (frag > 0 || mf) { r.info = 'Fragment IP (décalage ' + frag + ')'; return; }
+    if (frag > 0 || mf) { r.info = 'IP fragment (offset ' + frag + ')'; return; }
     const p = o + ihl, plen = end - p;
     if (proto === 1) icmp(d, p, plen, r);
     else if (proto === 6) tcp(d, p, plen, r, o);
     else if (proto === 17) udp(d, p, plen, r, o);
-    else { r.proto = IPPROTO[proto] || 'IPv4'; r.info = 'Protocole IP ' + proto; }
+    else { r.proto = IPPROTO[proto] || 'IPv4'; r.info = 'IP protocol ' + proto; }
   }
 
   function ipv6(d, o, r) {
     const plen = u16(d, o + 4), nh = d[o + 6], hl = d[o + 7], src = ip6(d, o + 8), dst = ip6(d, o + 24);
-    r.tree.push(F('IPv6', src + ' → ' + dst, o, 40, [F('Longueur des données', plen, o + 4, 2), F('En-tête suivant', nh + ' (' + (IPPROTO[nh] || '?') + ')', o + 6, 1), F('Limite de sauts', hl, o + 7, 1), F('Source', src, o + 8, 16), F('Destination', dst, o + 24, 16)]));
+    r.tree.push(F('IPv6', src + ' → ' + dst, o, 40, [F('Data length', plen, o + 4, 2), F('Next header', nh + ' (' + (IPPROTO[nh] || '?') + ')', o + 6, 1), F('Hop limit', hl, o + 7, 1), F('Source', src, o + 8, 16), F('Destination', dst, o + 24, 16)]));
     r.layers.push('IPv6'); r.proto = 'IPv6'; r.src = src; r.dst = dst; r.ip = { src, dst, ttl: hl, proto: nh, v6: true };
     const p = o + 40, len = Math.min(plen, d.length - p);
     if (nh === 6) tcp(d, p, len, r, -1);
     else if (nh === 17) udp(d, p, len, r, -1);
     else if (nh === 58) { r.proto = 'ICMPv6'; r.layers.push('ICMPv6'); r.tree.push(F('ICMPv6', 'type ' + d[p], p, len)); r.info = 'ICMPv6 type ' + d[p]; }
-    else r.info = 'En-tête suivant ' + nh;
+    else r.info = 'Next header ' + nh;
   }
 
   function icmp(d, o, len, r) {
     const type = d[o], code = d[o + 1], ok = csum(d, o, len) === 0;
-    const kids = [F('Type', type + ' (' + (ICMP_T[type] || '?') + ')', o, 1), F('Code', code, o + 1, 1), F('Somme de contrôle', '0x' + u16(d, o + 2).toString(16).padStart(4, '0') + (ok ? ' [correcte]' : ' [INCORRECTE]'), o + 2, 2)];
+    const kids = [F('Type', type + ' (' + (ICMP_T[type] || '?') + ')', o, 1), F('Code', code, o + 1, 1), F('Checksum', '0x' + u16(d, o + 2).toString(16).padStart(4, '0') + (ok ? ' [correct]' : ' [INCORRECT]'), o + 2, 2)];
     let info = ICMP_T[type] || 'ICMP type ' + type;
     if (type === 0 || type === 8) {
       const id = u16(d, o + 4), seq = u16(d, o + 6);
-      kids.push(F('Identifiant', '0x' + id.toString(16).padStart(4, '0'), o + 4, 2), F('Numéro de séquence', seq, o + 6, 2), F('Données', (len - 8) + ' octets', o + 8, len - 8));
+      kids.push(F('Identifier', '0x' + id.toString(16).padStart(4, '0'), o + 4, 2), F('Sequence number', seq, o + 6, 2), F('Data', (len - 8) + ' bytes', o + 8, len - 8));
       info += ' (id=0x' + id.toString(16).padStart(4, '0') + ', seq=' + seq + ', ttl=' + r.ip.ttl + ')';
       r.icmp = { type, id, seq };
     } else if (type === 3) info += ' (code ' + code + ')';
@@ -238,11 +238,11 @@
 
   const TCPF = [['FIN', 0x01], ['SYN', 0x02], ['RST', 0x04], ['PSH', 0x08], ['ACK', 0x10], ['URG', 0x20], ['ECE', 0x40], ['CWR', 0x80]];
   function tcp(d, o, len, r, ipo) {
-    if (len < 20) throw new Error('en-tête TCP incomplet');
+    if (len < 20) throw new Error('incomplete TCP header');
     const sp = u16(d, o), dp = u16(d, o + 2), seq = u32(d, o + 4), ack = u32(d, o + 8), hl = (d[o + 12] >> 4) * 4, fl = d[o + 13], win = u16(d, o + 14);
     const names = TCPF.filter(([, b]) => fl & b).map(([n]) => n);
     let ckTxt = '0x' + u16(d, o + 16).toString(16).padStart(4, '0'), ok = true;
-    if (ipo >= 0) { ok = csum(d, o, len, pseudo4(d, ipo, 6, len)) === 0; ckTxt += ok ? ' [correcte]' : ' [INCORRECTE]'; }
+    if (ipo >= 0) { ok = csum(d, o, len, pseudo4(d, ipo, 6, len)) === 0; ckTxt += ok ? ' [correct]' : ' [INCORRECT]'; }
     const opts = [], optNodes = [];
     for (let p = o + 20; p < o + hl;) {
       const k = d[p];
@@ -250,17 +250,17 @@
       if (k === 1) { p++; continue; }
       const l = d[p + 1] || 2;
       if (k === 2) { opts.push('MSS=' + u16(d, p + 2)); optNodes.push(F('MSS', u16(d, p + 2), p, l)); }
-      else if (k === 3) { opts.push('WS=' + (1 << d[p + 2])); optNodes.push(F('Facteur d\'échelle de fenêtre', d[p + 2] + ' (×' + (1 << d[p + 2]) + ')', p, l)); }
-      else if (k === 4) { opts.push('SACK_PERM'); optNodes.push(F('SACK autorisé', '', p, l)); }
-      else if (k === 8) { optNodes.push(F('Horodatage', 'TSval ' + u32(d, p + 2) + ', TSecr ' + u32(d, p + 6), p, l)); }
-      else optNodes.push(F('Option ' + k, l + ' octets', p, l));
+      else if (k === 3) { opts.push('WS=' + (1 << d[p + 2])); optNodes.push(F('Window scale factor', d[p + 2] + ' (×' + (1 << d[p + 2]) + ')', p, l)); }
+      else if (k === 4) { opts.push('SACK_PERM'); optNodes.push(F('SACK permitted', '', p, l)); }
+      else if (k === 8) { optNodes.push(F('Timestamp', 'TSval ' + u32(d, p + 2) + ', TSecr ' + u32(d, p + 6), p, l)); }
+      else optNodes.push(F('Option ' + k, l + ' bytes', p, l));
       p += l;
     }
     const payload = len - hl;
-    const kids = [F('Port source', sp, o, 2), F('Port destination', dp, o + 2, 2), F('Numéro de séquence', seq, o + 4, 4), F('Numéro d\'acquittement', ack, o + 8, 4),
-      F('Longueur d\'en-tête', hl + ' octets', o + 12, 1), F('Drapeaux', names.join(', ') || 'aucun', o + 13, 1), F('Fenêtre', win, o + 14, 2), F('Somme de contrôle', ckTxt, o + 16, 2)];
+    const kids = [F('Port source', sp, o, 2), F('Destination port', dp, o + 2, 2), F('Sequence number', seq, o + 4, 4), F('Acknowledgment number', ack, o + 8, 4),
+      F('Header length', hl + ' bytes', o + 12, 1), F('Flags', names.join(', ') || 'none', o + 13, 1), F('Window', win, o + 14, 2), F('Checksum', ckTxt, o + 16, 2)];
     if (optNodes.length) kids.push(F('Options', optNodes.length, o + 20, hl - 20, optNodes));
-    if (payload > 0) kids.push(F('Données', payload + ' octets', o + hl, payload));
+    if (payload > 0) kids.push(F('Data', payload + ' bytes', o + hl, payload));
     r.tree.push(F('TCP', sp + ' → ' + dp + ' [' + names.join(', ') + ']', o, hl, kids));
     r.layers.push('TCP'); r.proto = 'TCP';
     r.tcp = { sp, dp, seq, ack, flags: fl, names, win, payload, dataOff: o + hl };
@@ -272,9 +272,9 @@
   function udp(d, o, len, r, ipo) {
     const sp = u16(d, o), dp = u16(d, o + 2), ul = u16(d, o + 4), ck = u16(d, o + 6);
     let ckTxt = '0x' + ck.toString(16).padStart(4, '0'), ok = true;
-    if (ipo >= 0 && ck !== 0) { ok = csum(d, o, ul, pseudo4(d, ipo, 17, ul)) === 0; ckTxt += ok ? ' [correcte]' : ' [INCORRECTE]'; }
-    else if (ck === 0) ckTxt += ' [non calculée]';
-    r.tree.push(F('UDP', sp + ' → ' + dp, o, 8, [F('Port source', sp, o, 2), F('Port destination', dp, o + 2, 2), F('Longueur', ul, o + 4, 2), F('Somme de contrôle', ckTxt, o + 6, 2)]));
+    if (ipo >= 0 && ck !== 0) { ok = csum(d, o, ul, pseudo4(d, ipo, 17, ul)) === 0; ckTxt += ok ? ' [correct]' : ' [INCORRECT]'; }
+    else if (ck === 0) ckTxt += ' [not computed]';
+    r.tree.push(F('UDP', sp + ' → ' + dp, o, 8, [F('Port source', sp, o, 2), F('Destination port', dp, o + 2, 2), F('Length', ul, o + 4, 2), F('Checksum', ckTxt, o + 6, 2)]));
     r.layers.push('UDP'); r.proto = 'UDP'; r.udp = { sp, dp };
     if (!ok) r.flags.badCsum = true;
     r.info = sp + ' → ' + dp + ' Len=' + (ul - 8);
@@ -304,13 +304,13 @@
       if ((l & 0xc0) === 0xc0) { if (!jumped) end = p + 2; p = base + (((l & 0x3f) << 8) | d[p + 1]); jumped = true; if ((depth || 0) > 8) break; continue; }
       labels.push(ascii(d, p + 1, l)); p += l + 1;
     }
-    return { name: labels.join('.') || '<racine>', end };
+    return { name: labels.join('.') || '<root>', end };
   }
   function dns(d, o, len, r, overTcp) {
     if (overTcp) { o += 2; len -= 2; }
     if (len < 12) return;
     const id = u16(d, o), fl = u16(d, o + 2), qd = u16(d, o + 4), an = u16(d, o + 6), isResp = !!(fl & 0x8000), rcode = fl & 0x0f;
-    const kids = [F('Identifiant de transaction', '0x' + id.toString(16).padStart(4, '0'), o, 2), F('Drapeaux', (isResp ? 'réponse' : 'requête') + ', code ' + rcode + (rcode === 3 ? ' (nom inexistant)' : ''), o + 2, 2), F('Questions', qd, o + 4, 2), F('Réponses', an, o + 6, 2)];
+    const kids = [F('Transaction ID', '0x' + id.toString(16).padStart(4, '0'), o, 2), F('Flags', (isResp ? 'reply' : 'request') + ', code ' + rcode + (rcode === 3 ? ' (no such name)' : ''), o + 2, 2), F('Questions', qd, o + 4, 2), F('Answers', an, o + 6, 2)];
     let p = o + 12; const qs = [], ans = [];
     for (let i = 0; i < qd && p < o + len; i++) {
       const n = dnsName(d, o, p); const t = u16(d, n.end);
@@ -318,19 +318,19 @@
     }
     for (let i = 0; i < an && p < o + len; i++) {
       const n = dnsName(d, o, p); const t = u16(d, n.end), ttl = u32(d, n.end + 4), rl = u16(d, n.end + 8), rd = n.end + 10;
-      let v = rl + ' octets';
+      let v = rl + ' bytes';
       if (t === 1 && rl === 4) v = ip4(d, rd); else if (t === 28 && rl === 16) v = ip6(d, rd); else if (t === 5 || t === 12 || t === 2) v = dnsName(d, o, rd).name;
-      ans.push((DNS_T[t] || t) + ' ' + v); kids.push(F('Réponse', n.name + ' ' + (DNS_T[t] || t) + ' ' + v + ' (TTL ' + ttl + ' s)', p, rd + rl - p)); p = rd + rl;
+      ans.push((DNS_T[t] || t) + ' ' + v); kids.push(F('Response', n.name + ' ' + (DNS_T[t] || t) + ' ' + v + ' (TTL ' + ttl + ' s)', p, rd + rl - p)); p = rd + rl;
     }
-    r.tree.push(F('DNS', isResp ? 'réponse' : 'requête', o, len, kids));
+    r.tree.push(F('DNS', isResp ? 'reply' : 'request', o, len, kids));
     r.layers.push('DNS'); r.proto = 'DNS'; r.dns = { id, isResp, qs, ans, rcode };
-    r.info = (isResp ? 'Réponse' : 'Requête') + ' 0x' + id.toString(16).padStart(4, '0') + ' ' + qs.join(', ') + (ans.length ? ' → ' + ans.join(', ') : '') + (rcode === 3 ? ' (inexistant)' : '');
+    r.info = (isResp ? 'Response' : 'Query') + ' 0x' + id.toString(16).padStart(4, '0') + ' ' + qs.join(', ') + (ans.length ? ' → ' + ans.join(', ') : '') + (rcode === 3 ? ' (no such name)' : '');
   }
 
   function http(d, o, len, r) {
     const txt = ascii(d, o, len);
     const head = txt.split('\r\n\r\n')[0], lines = head.split('\r\n');
-    if (!/^(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH) |^HTTP\/1\.[01] /.test(lines[0])) { r.proto = 'HTTP'; r.info = 'HTTP (suite des données)'; return; }
+    if (!/^(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH) |^HTTP\/1\.[01] /.test(lines[0])) { r.proto = 'HTTP'; r.info = 'HTTP (continuation)'; return; }
     const kids = []; let p = o;
     for (const l of lines) { kids.push(F(l.length > 80 ? l.slice(0, 80) + '…' : l, '', p, l.length + 2)); p += l.length + 2; }
     r.tree.push(F('HTTP', lines[0], o, len, kids));
@@ -339,18 +339,18 @@
     if (auth) {
       let dec = '';
       try { dec = (typeof atob === 'function' ? atob : (s) => Buffer.from(s, 'base64').toString('binary'))(auth.replace(/^authorization:\s*basic\s+/i, '').trim()); } catch (e) { dec = '?'; }
-      r.cleartext = { proto: 'HTTP (authentification Basic)', value: dec };
+      r.cleartext = { proto: 'HTTP (Basic authentication)', value: dec };
     }
     const form = txt.split('\r\n\r\n')[1] || '';
-    if (/^POST /.test(lines[0]) && /(pass|pwd|mot_?de_?passe)=/i.test(form)) r.cleartext = { proto: 'HTTP (formulaire)', value: form.slice(0, 80) };
+    if (/^POST /.test(lines[0]) && /(pass|pwd|mot_?de_?passe)=/i.test(form)) r.cleartext = { proto: 'HTTP (form)', value: form.slice(0, 80) };
   }
 
   function tls(d, o, len, r) {
     const ct = d[o], ver = u16(d, o + 1);
-    const CT = { 20: 'ChangeCipherSpec', 21: 'Alert', 22: 'Handshake', 23: 'Données applicatives' };
+    const CT = { 20: 'ChangeCipherSpec', 21: 'Alert', 22: 'Handshake', 23: 'Application data' };
     const VER = { 0x0301: 'TLS 1.0', 0x0302: 'TLS 1.1', 0x0303: 'TLS 1.2', 0x0304: 'TLS 1.3' };
-    if (!CT[ct] || (ver >> 8) !== 3) { r.proto = 'TLS'; r.info = 'TLS (suite)'; return; }
-    const kids = [F('Type de contenu', ct + ' (' + CT[ct] + ')', o, 1), F('Version', VER[ver] || ver, o + 1, 2), F('Longueur', u16(d, o + 3), o + 3, 2)];
+    if (!CT[ct] || (ver >> 8) !== 3) { r.proto = 'TLS'; r.info = 'TLS (continuation)'; return; }
+    const kids = [F('Content type', ct + ' (' + CT[ct] + ')', o, 1), F('Version', VER[ver] || ver, o + 1, 2), F('Length', u16(d, o + 3), o + 3, 2)];
     let info = CT[ct];
     if (ct === 22 && d[o + 5] === 1) {                   // ClientHello : recherche de l'extension SNI
       info = 'Client Hello';
@@ -361,7 +361,7 @@
       const extEnd = p + 2 + u16(d, p); p += 2;
       while (p + 4 <= extEnd && p + 4 <= o + len) {
         const et = u16(d, p), el = u16(d, p + 2);
-        if (et === 0) { const nl = u16(d, p + 7); const sni = ascii(d, p + 9, nl); kids.push(F('Nom du serveur (SNI)', sni, p + 9, nl)); info += ' (SNI=' + sni + ')'; r.sni = sni; }
+        if (et === 0) { const nl = u16(d, p + 7); const sni = ascii(d, p + 9, nl); kids.push(F('Server name (SNI)', sni, p + 9, nl)); info += ' (SNI=' + sni + ')'; r.sni = sni; }
         p += 4 + el;
       }
     } else if (ct === 22 && d[o + 5] === 2) info = 'Server Hello';
@@ -442,15 +442,15 @@
     const peek = () => toks[i], next = () => toks[i++];
     function prim() {
       const t = next();
-      if (t === undefined) throw new Error('filtre incomplet');
-      if (t === '(') { const e = or(); if (next() !== ')') throw new Error('parenthèse manquante'); return e; }
+      if (t === undefined) throw new Error('incomplete filter');
+      if (t === '(') { const e = or(); if (next() !== ')') throw new Error('missing parenthesis'); return e; }
       if (t === 'not' || t === '!') { const e = prim(); return (p) => !e(p); }
       const field = t.toLowerCase();
       if (peek() === '==' || peek() === '!=') {
         const op = next(), val = next();
-        if (val === undefined) throw new Error('valeur manquante');
+        if (val === undefined) throw new Error('missing value');
         const get = FIELDS[field];
-        if (!get) throw new Error('champ inconnu : ' + t);
+        if (!get) throw new Error('unknown field: ' + t);
         const test = (p) => get(p).some((v) => String(v).toLowerCase() === val.toLowerCase());
         return op === '==' ? test : (p) => !test(p);
       }
@@ -460,7 +460,7 @@
     function and() { let e = prim(); while (peek() === 'and' || peek() === '&&') { next(); const a = e, b = prim(); e = (p) => a(p) && b(p); } return e; }
     function or() { let e = and(); while (peek() === 'or' || peek() === '||') { next(); const a = e, b = and(); e = (p) => a(p) || b(p); } return e; }
     const f = or();
-    if (i < toks.length) throw new Error('élément inattendu : ' + toks[i]);
+    if (i < toks.length) throw new Error('unexpected token: ' + toks[i]);
     return f;
   }
   const FIELDS = {

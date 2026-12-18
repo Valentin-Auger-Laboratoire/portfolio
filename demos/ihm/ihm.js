@@ -27,15 +27,15 @@
       donnees,
       ajouter(txt) {
         const texte = String(txt || '').trim();
-        if (!texte) return { ok: false, dialog: 'warning', title: 'Erreur de saisie', msg: "L'action ne peut pas être vide." };
+        if (!texte) return { ok: false, dialog: 'warning', title: 'Input error', msg: 'The action cannot be empty.' };
         donnees.push({ action: texte, terminee: false });
         return { ok: true };
       },
       terminer(i) {
         if (i >= 0 && i < donnees.length) { donnees[i].terminee = true; return { ok: true }; }
-        return { ok: false, dialog: 'info', title: 'Info', msg: 'Veuillez sélectionner une action.' };
+        return { ok: false, dialog: 'info', title: 'Info', msg: 'Please select an action.' };
       },
-      demanderSuppression(i) { return i >= 0 && i < donnees.length ? { ok: true, dialog: 'question', title: 'Confirmation', msg: 'Voulez-vous vraiment supprimer cette action ?' } : { ok: false, silent: true }; },
+      demanderSuppression(i) { return i >= 0 && i < donnees.length ? { ok: true, dialog: 'question', title: 'Confirmation', msg: 'Do you really want to delete this action?' } : { ok: false, silent: true }; },
       supprimer(i) { donnees.splice(i, 1); return { ok: true }; },
       exporter: () => JSON.stringify(donnees),
       importer(json) { donnees.splice(0, donnees.length, ...JSON.parse(json)); },
@@ -55,7 +55,7 @@
     remove_patient(i) { if (i >= 0 && i < this.patients.length) this.patients.splice(i, 1); }
     get_all_patients() { return this.patients.slice(); }
   }
-  const display = (ps) => ps.map((p) => `${p.nom} - ${p.age} ans - ${p.motif}`);
+  const display = (ps) => ps.map((p) => `${p.nom} - ${p.age} years - ${p.motif}`);
 
   // MVP : le Presenter lit la vue, valide, met à jour le modèle puis pousse l'affichage dans la vue (passive).
   class PatientPresenter {
@@ -64,19 +64,19 @@
       this.log('Presenter.handle_add_patient()');
       const [nom, age, motif] = this.view.get_patient_input();
       this.log('  ← view.get_patient_input() = ' + JSON.stringify([nom, age, motif]));
-      if (!nom || !motif) { this.view.set_message('Erreur : Nom et Motif requis', 'red'); this.log('  → view.set_message(erreur)'); return; }
-      if (age <= 0) { this.view.set_message("Erreur : L'âge doit être > 0", 'red'); this.log('  → view.set_message(erreur)'); return; }
+      if (!nom || !motif) { this.view.set_message('Error: Name and Reason required', 'red'); this.log('  → view.set_message(erreur)'); return; }
+      if (age <= 0) { this.view.set_message('Error: Age must be > 0', 'red'); this.log('  → view.set_message(erreur)'); return; }
       this.model.add_patient(new Patient(nom, age, motif)); this.log('  → model.add_patient(Patient)');
-      this.view.clear_inputs(); this.view.set_message(`Patient ${nom} ajouté !`, 'green'); this.log('  → view.clear_inputs(), view.set_message(succès)');
+      this.view.clear_inputs(); this.view.set_message(`Patient ${nom} added!`, 'green'); this.log('  → view.clear_inputs(), view.set_message(succès)');
       this.refresh_view();
     }
     handle_remove_patient() {
       this.log('Presenter.handle_remove_patient()');
       const i = this.view.get_selected_index(); this.log('  ← view.get_selected_index() = ' + i);
       if (i >= 0) { this.model.remove_patient(i); this.log('  → model.remove_patient(' + i + ')'); this.refresh_view(); }
-      else { this.view.set_message('Veuillez sélectionner un patient', 'orange'); this.log('  → view.set_message(avertissement)'); }
+      else { this.view.set_message('Please select a patient', 'orange'); this.log('  → view.set_message(avertissement)'); }
     }
-    refresh_view() { const l = display(this.model.get_all_patients()); this.view.set_patients(l); this.log('  → view.set_patients(' + l.length + ' éléments)'); }
+    refresh_view() { const l = display(this.model.get_all_patients()); this.view.set_patients(l); this.log('  → view.set_patients(' + l.length + ' items)'); }
   }
 
   // MVVM : la vue appelle le ViewModel, qui émet des signaux auxquels la vue est abonnée.
@@ -85,18 +85,18 @@
     constructor(repo, log) { this.repository = repo; this.log = log || (() => {}); this.patients_changed = new Signal(); this.message_changed = new Signal(); }
     add_patient(nom, age, motif) {
       this.log(`ViewModel.add_patient(${JSON.stringify(nom)}, ${age}, ${JSON.stringify(motif)})`);
-      if (!nom || !motif) { this.log('  ⇢ émet message_changed("Erreur : Champs vides", "red")'); this.message_changed.emit('Erreur : Champs vides', 'red'); return; }
-      if (age <= 0) { this.log('  ⇢ émet message_changed("Erreur : Âge invalide", "red")'); this.message_changed.emit('Erreur : Âge invalide', 'red'); return; }
+      if (!nom || !motif) { this.log('  ⇢ emits message_changed("Error: Empty fields", "red")'); this.message_changed.emit('Error: Empty fields', 'red'); return; }
+      if (age <= 0) { this.log('  ⇢ emits message_changed("Error: Invalid age", "red")'); this.message_changed.emit('Error: Invalid age', 'red'); return; }
       this.repository.add_patient(new Patient(nom, age, motif)); this.log('  → repository.add_patient(Patient)');
-      this.log(`  ⇢ émet message_changed("Patient ${nom} ajouté !", "green")`); this.message_changed.emit(`Patient ${nom} ajouté !`, 'green');
+      this.log(`  ⇢ emits message_changed("Patient ${nom} added!", "green")`); this.message_changed.emit(`Patient ${nom} added!`, 'green');
       this.refresh();
     }
     remove_patient(i) {
       this.log('ViewModel.remove_patient(' + i + ')');
       if (i >= 0) { this.repository.remove_patient(i); this.log('  → repository.remove_patient(' + i + ')'); this.refresh(); }
-      else { this.log('  ⇢ émet message_changed("Sélectionnez un patient", "orange")'); this.message_changed.emit('Sélectionnez un patient', 'orange'); }
+      else { this.log('  ⇢ emits message_changed("Select a patient", "orange")'); this.message_changed.emit('Select a patient', 'orange'); }
     }
-    refresh() { const l = display(this.repository.get_all_patients()); this.log('  ⇢ émet patients_changed(' + l.length + ' éléments)'); this.patients_changed.emit(l); }
+    refresh() { const l = display(this.repository.get_all_patients()); this.log('  ⇢ emits patients_changed(' + l.length + ' items)'); this.patients_changed.emit(l); }
   }
 
   // ---------------- 3. Monitoring de patients ----------------
@@ -105,7 +105,7 @@
   function parse_line(line) {
     line = line.trim();
     const m = PATTERN.exec(line);
-    if (!m) throw new InvalidPatientDataError('Ligne mal formée : ' + line);
+    if (!m) throw new InvalidPatientDataError('Malformed line: ' + line);
     const g = m.groups;
     return { patient_id: parseInt(g.patient_id, 10), name: g.name, heart_rate: parseInt(g.heart_rate, 10), temperature: parseFloat(g.temperature), status: g.status };
   }
@@ -113,7 +113,7 @@
     const out = [];
     text.split(/\r?\n/).forEach((line, k) => {
       if (!line.trim()) return;
-      try { out.push(parse_line(line)); } catch (e) { throw new InvalidPatientDataError('Ligne ' + (k + 1) + ' : ' + e.message); }
+      try { out.push(parse_line(line)); } catch (e) { throw new InvalidPatientDataError('Line ' + (k + 1) + ': ' + e.message); }
     });
     return out;
   }
@@ -128,16 +128,16 @@
     return [patients, patients.filter((p) => p.is_critical())];
   }
   function report(patients, critical) {
-    let out = 'Tous les patients :\n' + patients.map(String).join('\n');
-    out += '\n\nPatients critiques :\n' + (critical.length ? critical.map(String).join('\n') : 'Aucun patient critique détecté.');
+    let out = 'All patients:\n' + patients.map(String).join('\n');
+    out += '\n\nCritical patients:\n' + (critical.length ? critical.map(String).join('\n') : 'No critical patient detected.');
     return out;
   }
 
   // ---------------- 4. Web scraping (sur une page d'exemple) ----------------
   // Partie 1 : page statique, titres de section h2
   function extraireSections(doc) {
-    return [...doc.querySelectorAll('h2')].map((s) => s.textContent.replace('[modifier | modifier le code]', '').trim())
-      .filter(Boolean).map((titre) => ({ titre, info: 'Section Wikipedia' }));
+    return [...doc.querySelectorAll('h2')].map((s) => s.textContent.replace('[edit]', '').trim())
+      .filter(Boolean).map((titre) => ({ titre, info: 'Wikipedia section' }));
   }
   // Parties 2 et 5 : cartes d'offres div.job_seen_beacon, extraction robuste
   function extraireJobs(doc) {
@@ -146,7 +146,7 @@
     cards.forEach((card, i) => {
       const titre = card.querySelector('h2.jobTitle'), ent = card.querySelector('span[data-testid="company-name"]'), lieu = card.querySelector('div[data-testid="text-location"]');
       if (!titre || !ent || !lieu) { ignorees.push(i + 1); return; }   // except AttributeError: continue
-      data.push({ 'intitulé': titre.textContent.trim(), entreprise: ent.textContent.trim(), localisation: lieu.textContent.trim() });
+      data.push({ title: titre.textContent.trim(), company: ent.textContent.trim(), location: lieu.textContent.trim() });
     });
     return { cards: cards.length, data, ignorees };
   }

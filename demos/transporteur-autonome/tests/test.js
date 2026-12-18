@@ -29,7 +29,7 @@ check('vitesse croissante', T.wheelSpeed(255, 9) > T.wheelSpeed(141, 9) && T.whe
 {
   const s = T.createSim({ prog: '2022' }).run(3);
   const m = new Set(s.serial.map((l) => l.m.replace(/^\d+ cm$/, 'N cm')));
-  check('messages série du programme', ['Tourner à gauche', 'Tourner à droite', 'Continuer tout droit', 'N cm'].every((x) => m.has(x)), [...m]);
+  check('messages série du programme', ['Turn left', 'Turn right', 'Go straight', 'N cm'].every((x) => m.has(x)), [...m]);
   // période de boucle ≈ 150 ms + écho
   const times = s.serial.filter((l) => /cm$/.test(l.m)).map((l) => l.t);
   const dts = times.slice(1).map((x, i) => x - times[i]);
@@ -62,7 +62,7 @@ const S = (o, t) => T.summary(T.createSim(o).run(t || 60));
   check('cible absorbante : mesures à 0 cm', tis.serial.some((l) => l.m === '0 cm'));
   check('cible absorbante : le 2022 s’arrête loin d’elle', T.summary(tis).stops >= 1 && T.summary(tis).minGap > 15, T.summary(tis));
   const t26 = T.createSim({ prog: '2026', obstacles: [T.obstacleOnTrack(300, 10, { absorb: true }, 'doux')] }).run(30);
-  check('2026 : arrêt prudent annoncé', t26.serial.some((l) => /invalide/.test(l.m)));
+  check('2026 : arrêt prudent annoncé', t26.serial.some((l) => /Invalid/.test(l.m)));
 }
 // LED : fixe en 2022, clignotante en 2026
 {

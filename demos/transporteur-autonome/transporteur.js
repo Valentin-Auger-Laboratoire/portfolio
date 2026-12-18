@@ -119,9 +119,9 @@
         if (t < wake) return;
         if (phase === 'loop') {
           const in1 = st.L, in4 = st.R;
-          if (in1 && !in4) { log('Tourner à gauche'); io.pwmA = PROG.MAX_SPEED; io.pwmB = PROG.LOW_SPEED; io.act = 'g'; }
-          else if (!in1 && in4) { log('Tourner à droite'); io.pwmA = PROG.LOW_SPEED; io.pwmB = PROG.MAX_SPEED; io.act = 'd'; }
-          else { log('Continuer tout droit'); io.pwmA = PROG.MAX_SPEED; io.pwmB = PROG.MAX_SPEED; io.act = 'av'; }
+          if (in1 && !in4) { log('Turn left'); io.pwmA = PROG.MAX_SPEED; io.pwmB = PROG.LOW_SPEED; io.act = 'g'; }
+          else if (!in1 && in4) { log('Turn right'); io.pwmA = PROG.LOW_SPEED; io.pwmB = PROG.MAX_SPEED; io.act = 'd'; }
+          else { log('Go straight'); io.pwmA = PROG.MAX_SPEED; io.pwmB = PROG.MAX_SPEED; io.act = 'av'; }
           const m = measure(st, world); io.dist = m.cm; pending = m.cm;
           log(m.cm + ' cm');
           wake = t + echoTime(m.cm) + PROG.delayLoop; phase = 'decide'; io.phase = 'delay(150)';
@@ -146,8 +146,8 @@
           const m = measure(st, world); tUs = t + 0.06;
           if (m.cm === 0) { invalid++; } else { invalid = 0; d = m.cm; }
           io.dist = m.cm;
-          if (!stopped && (d <= PROG.seuil || invalid >= 3)) { stopped = true; world.stats.stops++; log(invalid >= 3 ? 'Mesure invalide : arrêt prudent' : 'Obstacle à ' + d + ' cm : arrêt'); }
-          else if (stopped && invalid < 3 && d >= 20) { stopped = false; log('Voie libre (' + d + ' cm) : je repars'); }
+          if (!stopped && (d <= PROG.seuil || invalid >= 3)) { stopped = true; world.stats.stops++; log(invalid >= 3 ? 'Invalid reading: safety stop' : 'Obstacle at ' + d + ' cm: stop'); }
+          else if (stopped && invalid < 3 && d >= 20) { stopped = false; log('Path clear (' + d + ' cm): moving on'); }
         }
         io.led = stopped ? (Math.floor(t * 4) % 2) : 0;
         if (t < tLine) return;
@@ -219,7 +219,7 @@
         const c = Math.cos(test.th), s = Math.sin(test.th), f = ROBOT.len - ROBOT.rear;
         const nose = [[f, 0], [f, ROBOT.wid / 2], [f, -ROBOT.wid / 2]].map(([u, vv]) => [nx + u * c - vv * s, ny + u * s + vv * c]);
         const hit = world.obstacles.some((ob) => nose.some(([px, py]) => px >= ob.x && px <= ob.x + ob.w && py >= ob.y && py <= ob.y + ob.h));
-        if (hit) { if (!inCollision) { world.stats.collisions++; inCollision = true; log('!! contact avec l’obstacle'); } }
+        if (hit) { if (!inCollision) { world.stats.collisions++; inCollision = true; log('!! contact with the obstacle'); } }
         else { inCollision = false; st.x = nx; st.y = ny; st.th = test.th; world.stats.dist += Math.abs(v) * dt; }
         // écart à la ligne (mesuré au milieu des capteurs) et progression le long du parcours
         const mx = st.x + ROBOT.sensX * Math.cos(st.th), my = st.y + ROBOT.sensX * Math.sin(st.th), nr = nearest(TRACK, mx, my);

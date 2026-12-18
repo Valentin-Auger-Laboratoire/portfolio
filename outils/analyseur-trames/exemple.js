@@ -128,7 +128,7 @@
     add(fromPc(MAC.gw, ipv4(IP.pc, IP.web, 6, tcpSeg(IP.pc, IP.web, 51004, 21, c, 0, 0x02, [], OPTS_SYN))), 0.9);
     add(toPc(ipv4(IP.web, IP.pc, 6, tcpSeg(IP.web, IP.pc, 21, 51004, s, c + 1, 0x12, [], OPTS_SYN, 65160), 62)), 0.0026);
     add(fromPc(MAC.gw, ipv4(IP.pc, IP.web, 6, tcpSeg(IP.pc, IP.web, 51004, 21, c + 1, s + 1, 0x10, []))), 0.0002);
-    const ftpLines = [['srv', '220 Serveur FTP de demonstration\r\n'], ['cli', 'USER depot.demo\r\n'], ['srv', '331 Mot de passe requis\r\n'], ['cli', 'PASS demo1234\r\n'], ['srv', '230 Connexion reussie\r\n']];
+    const ftpLines = [['srv', '220 Demo FTP server\r\n'], ['cli', 'USER depot.demo\r\n'], ['srv', '331 Password required\r\n'], ['cli', 'PASS demo1234\r\n'], ['srv', '230 Login successful\r\n']];
     let cs = c + 1, ss = s + 1;
     for (const [who, line] of ftpLines) {
       const b = str(line);
