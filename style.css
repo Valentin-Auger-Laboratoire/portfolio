@@ -203,6 +203,15 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
 }
 .hero-contact:hover, .hero-contact:focus-visible { color: var(--text-dim); }
 .hero-contact:focus:not(:focus-visible) { outline: none; }
+/* message d'accueil des liens personnalisés (?r=code), ajouté par assets/visite.js */
+.welcome-note {
+  display: inline-block; max-width: 34rem; margin-bottom: 18px; padding: 8px 14px;
+  font-family: var(--mono); font-size: clamp(0.85rem, 0.9vw, 1rem); line-height: 1.5; color: #fff;
+  background: rgba(12,12,13,0.6); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0;
+  animation: welcome-in .5s ease both;
+}
+@keyframes welcome-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .welcome-note { animation: none; } }
 .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
 .status-panel {
